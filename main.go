@@ -6,6 +6,7 @@ import (
 	"log"
 	"net/http"
 	"os"
+	"slices"
 	"strings"
 	"sync"
 )
@@ -13,60 +14,59 @@ import (
 func main() {
 	urls := os.Args[1:]
 
-	if len(urls) == 0 {
-		input, err := io.ReadAll(os.Stdin)
-		if err != nil {
-			log.Fatalln(err)
-		}
+	respChan := make(chan *http.Response)
 
-		urls := strings.Split(string(input), "\n")
-
-		GoFetchAll(urls)
-		return
-	}
-
-	GoFetchAll(urls)
-}
-
-func PrintResponses(responses iter.Seq[*http.Response]) {
-	for response := range responses {
-		response.Write(os.Stdout)
-	}
-}
-
-func PrintResponse(response *http.Response) {
-	response.Write(os.Stdout)
-}
-
-func GoFetchAll(urls []string) {
 	var wg sync.WaitGroup
-	for _, url := range urls {
-		wg.Go(func() {
-			FetchAndPrintResponse(url)
-		})
+	urlsIter := PrependHttpIfMissing(slices.Values(urls))
+	FetchAll(urlsIter, &wg, respChan)
+	close(respChan)
+
+	for resp := range respChan {
+		defer resp.Body.Close()
+		io.Copy(os.Stdout, resp.Body)
 	}
+
 	wg.Wait()
 }
 
-func FetchAll(urls iter.Seq[string]) iter.Seq[*http.Response] {
-	return func(yield func(*http.Response) bool) {
+func FetchAll(
+	urls iter.Seq[string],
+	wg *sync.WaitGroup,
+	respChan chan *http.Response) {
+	for url := range urls {
+		wg.Go(func() {
+			res, err := http.Get(url)
+			if err != nil {
+				log.Fatalln(err)
+			}
+			respChan <- res
+		})
+	}
+}
+
+func Fetch(url string) *http.Response {
+	res, err := http.Get(url)
+	if err != nil {
+		log.Fatalf("Error while fetching %q: %s\n", url, err)
+	}
+	return res
+}
+
+func PrependHttpIfMissing(urls iter.Seq[string]) iter.Seq[string] {
+	return func(yield func(string) bool) {
 		for url := range urls {
-			if !yield(Fetch(url)) {
+			url = prependHttpIfMissing(url)
+			if !yield(url) {
 				return
 			}
 		}
 	}
 }
 
-func FetchAndPrintResponse(url string) {
-	res := Fetch(url)
-	PrintResponse(res)
-}
-
-func Fetch(url string) *http.Response {
-	res, err := http.Get(url)
-	if err != nil {
-		log.Fatalln(err)
+func prependHttpIfMissing(url string) string {
+	if !strings.HasPrefix(url, "http://") {
+		url = "http://" + url
 	}
-	return res
+
+	return url
 }
