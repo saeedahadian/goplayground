@@ -1,72 +1,52 @@
 package main
 
 import (
+	"fmt"
 	"io"
-	"iter"
 	"log"
 	"net/http"
 	"os"
 	"strings"
-	"sync"
+	"time"
 )
 
 func main() {
-	urls := os.Args[1:]
-
-	if len(urls) == 0 {
-		input, err := io.ReadAll(os.Stdin)
-		if err != nil {
-			log.Fatalln(err)
-		}
-
-		urls := strings.Split(string(input), "\n")
-
-		GoFetchAll(urls)
-		return
-	}
-
-	GoFetchAll(urls)
-}
-
-func PrintResponses(responses iter.Seq[*http.Response]) {
-	for response := range responses {
-		response.Write(os.Stdout)
-	}
-}
-
-func PrintResponse(response *http.Response) {
-	response.Write(os.Stdout)
-}
-
-func GoFetchAll(urls []string) {
-	var wg sync.WaitGroup
-	for _, url := range urls {
-		wg.Go(func() {
-			FetchAndPrintResponse(url)
-		})
-	}
-	wg.Wait()
-}
-
-func FetchAll(urls iter.Seq[string]) iter.Seq[*http.Response] {
-	return func(yield func(*http.Response) bool) {
-		for url := range urls {
-			if !yield(Fetch(url)) {
-				return
-			}
-		}
-	}
-}
-
-func FetchAndPrintResponse(url string) {
-	res := Fetch(url)
-	PrintResponse(res)
-}
-
-func Fetch(url string) *http.Response {
-	res, err := http.Get(url)
+	input, err := io.ReadAll(os.Stdin)
 	if err != nil {
 		log.Fatalln(err)
 	}
-	return res
+
+	f, err := os.Create("fetchall_out.txt")
+	if err != nil {
+		log.Fatalln(err)
+	}
+
+	urls := strings.Split(string(input), "\n")
+	respChan := make(chan string)
+	for _, url := range urls {
+		go Fetch(url, respChan)
+	}
+
+	for range len(urls) {
+		fmt.Fprint(f, <-respChan)
+	}
+}
+
+func Fetch(url string, respChan chan string) {
+	start := time.Now()
+	res, err := http.Get(url)
+	elapsed := time.Since(start)
+	if err != nil {
+		respChan <- fmt.Sprintf("FAILED %dms %s\n", elapsed.Milliseconds(), url)
+		return
+	}
+
+	defer res.Body.Close()
+	size, err := io.Copy(io.Discard, res.Body)
+	if err != nil {
+		respChan <- fmt.Sprintf("FAILED %dms %s\n", elapsed.Milliseconds(), url)
+		return
+	}
+
+	respChan <- fmt.Sprintf("%dms %d %s\n", elapsed.Milliseconds(), size, url)
 }
