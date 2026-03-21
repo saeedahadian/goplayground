@@ -34,5 +34,7 @@ func handler(w http.ResponseWriter, req *http.Request) {
 }
 
 func countHandler(w http.ResponseWriter, req *http.Request) {
+	mu.Lock()
 	fmt.Fprintf(w, "Requests count so far: %d\n", count)
+	mu.Unlock()
 }
