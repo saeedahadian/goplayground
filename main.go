@@ -25,9 +25,7 @@ func main() {
 }
 
 func coinflip() coinflipResult {
-	n := rand.IntN(100)
-
-	switch n % 3 {
+	switch n := rand.IntN(100); n % 3 {
 	case 0:
 		return heads
 	case 1:
