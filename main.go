@@ -17,8 +17,6 @@ var (
 func main() {
 	initFlags()
 
-	fmt.Printf("True? %q\n", "\\n")
-
 	if flag.NArg() == 0 {
 		input, err := io.ReadAll(os.Stdin)
 		if err != nil {
@@ -26,35 +24,36 @@ func main() {
 		}
 
 		args := strings.Split(string(input), "\n")
-		print(args, io.Discard)
+		print(args, os.Stdout)
 		return
 	}
 
-	args := os.Args[flag.NFlag()+1:]
-	print(args, os.Stdout)
+	print(flag.Args(), os.Stdout)
 }
 
 func initFlags() {
 	flag.BoolVar(&nFlag, "n", false, "omit the trailing newline character")
-	flag.Func("s", "string to use to separate output", func(s string) error {
-		r := strings.NewReplacer("\\n", "\n", "\\t", "\t")
-		fmt.Println("\\n" == s)
-		fmt.Printf("Before %q\n", s)
-		r.Replace(s)
-		fmt.Printf("After %q\n", s)
-		sFlag = s
-		return nil
-	})
-
+	flag.StringVar(&sFlag, "s", " ", "string to use to separate output")
 	flag.Parse()
+
+	replaceSFlagEscapes()
+}
+
+func replaceSFlagEscapes() {
+	r := strings.NewReplacer("\\n", "\n")
+	sFlag = r.Replace(sFlag)
 }
 
 func print(args []string, w io.Writer) {
 	s := strings.Join(args, sFlag)
 
+	if !strings.HasSuffix(s, "\n") {
+		s += "\n"
+	}
+
 	if nFlag {
 		for strings.HasSuffix(s, "\n") {
-			strings.TrimSuffix(s, "\n")
+			s = strings.TrimSuffix(s, "\n")
 		}
 	}
 
