@@ -10,12 +10,13 @@ import (
 )
 
 var (
-	nFlag bool
-	sFlag string
+	nFlag = flag.Bool("n", false, "omit trailing newline character")
+	sFlag = flag.String("s", " ", "separator")
 )
 
 func main() {
-	initFlags()
+	flag.Parse()
+	replaceSFlagEscapes()
 
 	if flag.NArg() == 0 {
 		input, err := io.ReadAll(os.Stdin)
@@ -31,30 +32,16 @@ func main() {
 	print(flag.Args(), os.Stdout)
 }
 
-func initFlags() {
-	flag.BoolVar(&nFlag, "n", false, "omit the trailing newline character")
-	flag.StringVar(&sFlag, "s", " ", "string to use to separate output")
-	flag.Parse()
-
-	replaceSFlagEscapes()
-}
-
 func replaceSFlagEscapes() {
 	r := strings.NewReplacer("\\n", "\n")
-	sFlag = r.Replace(sFlag)
+	*sFlag = r.Replace(*sFlag)
 }
 
 func print(args []string, w io.Writer) {
-	s := strings.Join(args, sFlag)
+	s := strings.Join(args, *sFlag)
 
-	if !strings.HasSuffix(s, "\n") {
+	if !*nFlag {
 		s += "\n"
-	}
-
-	if nFlag {
-		for strings.HasSuffix(s, "\n") {
-			s = strings.TrimSuffix(s, "\n")
-		}
 	}
 
 	fmt.Fprint(w, s)
