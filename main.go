@@ -1,6 +1,7 @@
 package main
 
 import (
+	"flag"
 	"fmt"
 	"io"
 	"log"
@@ -14,8 +15,27 @@ import (
 	"uc/internal/weightconv"
 )
 
+const (
+	Temperature = "temp"
+	Length      = "len"
+	Weight      = "weight"
+	Distance    = "dist"
+	All         = "all"
+)
+
+var (
+	unitFlag = flag.String("u", All, "unit to convert")
+	units    = []string{Temperature, Length, Weight, Distance, All}
+)
+
 func main() {
-	numsStr := os.Args[1:]
+	flag.Parse()
+
+	if !slices.Contains(units, *unitFlag) {
+		log.Fatalf("Wrong unit flag %s. Acceptable values are: temp,len,dist,weight\n", *unitFlag)
+	}
+
+	numsStr := flag.Args()
 
 	if len(numsStr) == 0 {
 		input, err := io.ReadAll(os.Stdin)
@@ -30,7 +50,7 @@ func main() {
 
 	printChan := make(chan string)
 	for _, num := range nums {
-		go print(printChan, num)
+		go print(printChan, num, *unitFlag)
 	}
 
 	for range len(nums) {
@@ -38,24 +58,32 @@ func main() {
 	}
 }
 
-func print(printChan chan string, num float64) {
+func print(printChan chan string, num float64, unit string) {
 	out := make([]string, 0, 4)
 
-	f := tempconv.Fahrenheit(num)
-	c := tempconv.Celsius(num)
-	out = append(out, fmt.Sprintf("%s = %s, %s = %s", f, f.ToC(), c, c.ToF()))
+	if unit == All || unit == Temperature {
+		f := tempconv.Fahrenheit(num)
+		c := tempconv.Celsius(num)
+		out = append(out, fmt.Sprintf("%s = %s, %s = %s", f, f.ToC(), c, c.ToF()))
+	}
 
-	m := lenconv.Meters(num)
-	ft := lenconv.Feet(num)
-	out = append(out, fmt.Sprintf("%s = %s, %s = %s", ft, ft.ToMeters(), m, m.ToFeet()))
+	if unit == All || unit == Length {
+		m := lenconv.Meters(num)
+		ft := lenconv.Feet(num)
+		out = append(out, fmt.Sprintf("%s = %s, %s = %s", ft, ft.ToMeters(), m, m.ToFeet()))
+	}
 
-	kg := weightconv.Kg(num)
-	lb := weightconv.Pounds(num)
-	out = append(out, fmt.Sprintf("%s = %s, %s = %s", kg, kg.ToPounds(), lb, lb.ToKg()))
+	if unit == All || unit == Weight {
+		kg := weightconv.Kg(num)
+		lb := weightconv.Pounds(num)
+		out = append(out, fmt.Sprintf("%s = %s, %s = %s", kg, kg.ToPounds(), lb, lb.ToKg()))
+	}
 
-	km := distconv.Kilometer(num)
-	miles := distconv.Mile(num)
-	out = append(out, fmt.Sprintf("%s = %s, %s = %s", km, km.ToMile(), miles, miles.ToKilometer()))
+	if unit == All || unit == Distance {
+		km := distconv.Kilometer(num)
+		miles := distconv.Mile(num)
+		out = append(out, fmt.Sprintf("%s = %s, %s = %s", km, km.ToMile(), miles, miles.ToKilometer()))
+	}
 
 	out = append(out, "\n")
 
