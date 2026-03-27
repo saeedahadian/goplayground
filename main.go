@@ -9,6 +9,7 @@ import (
 	"os"
 	"regexp"
 	"strings"
+	"time"
 )
 
 var (
@@ -26,14 +27,13 @@ func main() {
 		urls = readUrlsFromStdin()
 	}
 
-	respChan := make(chan *http.Response)
+	respChan := make(chan string)
 	for _, url := range urls {
 		go fetch(url, respChan)
 	}
 
 	for range len(urls) {
-		resp := <-respChan
-		print(os.Stdout, resp)
+		fmt.Println(<-respChan)
 	}
 }
 
@@ -45,35 +45,39 @@ func readUrlsFromStdin() []string {
 	return strings.Split(string(input), "\n")
 }
 
-func fetch(url string, respChan chan *http.Response) {
+func fetch(url string, respChan chan string) {
 	url = strings.ReplaceAll(url, "localhost", "127.0.0.1")
 
 	if !httpMatcher.MatchString(url) {
 		url = "https://" + url
 	}
 
+	start := time.Now()
 	resp, err := http.Get(url)
+	duration := time.Since(start)
 	if err != nil {
-		log.Println(err)
+		respChan <- err.Error()
 		return
 	}
-	respChan <- resp
+
+	respChan <- format(duration, resp)
 }
 
-func print(w io.Writer, resp *http.Response) {
+func format(t time.Duration, resp *http.Response) string {
 	defer resp.Body.Close()
 	if *shortFlag {
 		size, err := io.Copy(io.Discard, resp.Body)
 		if err != nil {
-			fmt.Println(err)
-			return
+			return err.Error()
 		}
 
-		fmt.Fprintf(w, "%s\t%d\t%s\n", resp.Status, size, resp.Request.URL)
+		return fmt.Sprintf("%s\t%d bytes\t%dms elapsed\t%s", resp.Status, size, t.Milliseconds(), resp.Request.URL)
 	}
 
-	_, err := io.Copy(w, resp.Body)
+	body, err := io.ReadAll(resp.Body)
 	if err != nil {
 		fmt.Println(err)
 	}
+
+	return string(body)
 }
