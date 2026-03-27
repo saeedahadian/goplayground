@@ -7,7 +7,7 @@ type Fahrenheit float64
 type Kelvin float64
 
 func (c Celsius) String() string {
-	return fmt.Sprintf("%.2f °C", c)
+	return fmt.Sprintf("%.2f°C", c)
 }
 
 func (c Celsius) ToF() Fahrenheit {
@@ -19,7 +19,7 @@ func (c Celsius) ToK() Kelvin {
 }
 
 func (f Fahrenheit) String() string {
-	return fmt.Sprintf("%.2f °F", f)
+	return fmt.Sprintf("%.2f°F", f)
 }
 
 func (f Fahrenheit) ToC() Celsius {
@@ -31,7 +31,7 @@ func (f Fahrenheit) ToK() Kelvin {
 }
 
 func (k Kelvin) String() string {
-	return fmt.Sprintf("%.2f K", k)
+	return fmt.Sprintf("%.2fK", k)
 }
 
 func (k Kelvin) ToF() Fahrenheit {

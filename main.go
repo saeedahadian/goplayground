@@ -16,7 +16,11 @@ func main() {
 			log.Println(err)
 			continue
 		}
-		fmt.Printf("%.2f to Celsius is %.2f\n", in, tempconv.Fahrenheit(in).ToC())
-		fmt.Printf("%.2f to Fahrenheit is %.2f\n", in, tempconv.Celsius(in).ToF())
+
+		f := tempconv.Fahrenheit(in)
+		c := tempconv.Celsius(in)
+
+		fmt.Printf("%.2f to Celsius is %s\n", in, f.ToC())
+		fmt.Printf("%.2f to Fahrenheit is %s\n", in, c.ToF())
 	}
 }
