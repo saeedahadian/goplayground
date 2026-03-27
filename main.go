@@ -7,12 +7,15 @@ import (
 	"log"
 	"net/http"
 	"os"
+	"regexp"
 	"strings"
 )
 
 var (
 	shortFlag = flag.Bool("short", false, "show short response")
 )
+
+var httpMatcher = regexp.MustCompile(`^http(s)?.+`)
 
 func main() {
 	flag.Parse()
@@ -43,6 +46,10 @@ func readUrlsFromStdin() []string {
 }
 
 func fetch(url string, respChan chan *http.Response) {
+	if !httpMatcher.MatchString(url) {
+		url = "https://" + url
+	}
+
 	resp, err := http.Get(url)
 	if err != nil {
 		log.Println(err)
