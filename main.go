@@ -46,6 +46,8 @@ func readUrlsFromStdin() []string {
 }
 
 func fetch(url string, respChan chan *http.Response) {
+	url = strings.ReplaceAll(url, "localhost", "127.0.0.1")
+
 	if !httpMatcher.MatchString(url) {
 		url = "https://" + url
 	}
