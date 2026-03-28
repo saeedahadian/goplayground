@@ -7,7 +7,6 @@ import (
 	"log"
 	"os"
 	"strings"
-	"unicode/utf8"
 )
 
 var (
@@ -59,29 +58,11 @@ func Basename(name string) string {
 }
 
 func removeBasePath(name string) string {
-	for i := utf8.RuneCountInString(name)-1; i > 0; {
-		r, s := utf8.DecodeRuneInString(name[i:])
-
-		if r == '/' {
-			return name[i+s:]
-		}
-
-		i -= s
-	}
-
-	return name
+	slash := strings.LastIndex(name, "/")
+	return name[slash+1:]
 }
 
 func removePathExt(name string) string {
-	for i := utf8.RuneCountInString(name)-1; i > 0; {
-		r, s := utf8.DecodeRuneInString(name[i:])
-
-		if r == '.' {
-			return name[:i]
-		}
-
-		i -= s
-	}
-
-	return name
+	dot := strings.LastIndex(name, ".")
+	return name[:dot]
 }
