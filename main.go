@@ -49,38 +49,39 @@ func main() {
 }
 
 func Basename(name string) string {
-	var basename []rune
-	firstDotFlag := false
+	name = removeBasePath(name)
 
-	for i := utf8.RuneCountInString(name); i > 0; {
-		r, s := utf8.DecodeLastRuneInString(name[:i])
-		i -= s
-
-		if !*extFlag && r == '.' && !firstDotFlag {
-			basename = []rune{}
-			firstDotFlag = true
-			continue
-		}
-
-		if r == '/' {
-			break
-		}
-
-		basename = append(basename, r)
+	if !*extFlag {
+		name = removePathExt(name)
 	}
 
-	return reverse(string(basename))
+	return name
 }
 
-func reverse(name string) string {
-	var rs []rune
+func removeBasePath(name string) string {
+	for i := utf8.RuneCountInString(name)-1; i > 0; {
+		r, s := utf8.DecodeRuneInString(name[i:])
 
-	for i := utf8.RuneCountInString(name); i > 0; {
-		r, s := utf8.DecodeLastRuneInString(name[:i])
+		if r == '/' {
+			return name[i+s:]
+		}
+
 		i -= s
-
-		rs = append(rs, r)
 	}
 
-	return string(rs)
+	return name
+}
+
+func removePathExt(name string) string {
+	for i := utf8.RuneCountInString(name)-1; i > 0; {
+		r, s := utf8.DecodeRuneInString(name[i:])
+
+		if r == '.' {
+			return name[:i]
+		}
+
+		i -= s
+	}
+
+	return name
 }
