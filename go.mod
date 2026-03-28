@@ -1,3 +1,3 @@
-module orig
+module basename
 
 go 1.25.0
