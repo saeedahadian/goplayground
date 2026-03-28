@@ -14,6 +14,7 @@ import (
 
 var (
 	shortFlag = flag.Bool("short", false, "show short response")
+	timeoutFlag = flag.Duration("timeout", 5*time.Second, "timeout of the fetch requests")
 )
 
 var httpMatcher = regexp.MustCompile(`^http(s)?.+`)
@@ -53,6 +54,8 @@ func fetch(url string, respChan chan string) {
 	}
 
 	start := time.Now()
+
+	http.DefaultClient.Timeout = *timeoutFlag
 	resp, err := http.Get(url)
 	duration := time.Since(start)
 	if err != nil {
