@@ -11,7 +11,7 @@ import (
 
 var (
 	shortFlag = flag.Bool("short", false, "only print basenames")
-	extFlag = flag.Bool("ext", false, "include extension in basename")
+	extFlag   = flag.Bool("ext", false, "include extension in basename")
 )
 
 func main() {
@@ -48,21 +48,13 @@ func main() {
 }
 
 func Basename(name string) string {
-	name = removeBasePath(name)
+	slash := strings.LastIndex(name, "/")
+	name = name[slash+1:]
 
-	if !*extFlag {
-		name = removePathExt(name)
+	dot := strings.LastIndex(name, ".")
+	if !*extFlag && dot >= 0 {
+		name = name[:dot]
 	}
 
 	return name
-}
-
-func removeBasePath(name string) string {
-	slash := strings.LastIndex(name, "/")
-	return name[slash+1:]
-}
-
-func removePathExt(name string) string {
-	dot := strings.LastIndex(name, ".")
-	return name[:dot]
 }
