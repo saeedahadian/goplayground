@@ -8,6 +8,7 @@ import (
 	"os"
 	"slices"
 	"strings"
+	"unicode"
 	"unicode/utf8"
 )
 
@@ -43,22 +44,26 @@ func ToComma(numIter iter.Seq[string]) iter.Seq[string] {
 }
 
 func Comma(num string) string {
-	var cnum string
+	var s string
 
 	count := 0
-	for i := utf8.RuneCountInString(num); i > 0; {
-		r, s := utf8.DecodeLastRuneInString(num[:i])
+	for i := len(num)-1; i >= 0; i-- {
+		r := rune(num[i])
 
-		cnum = string(r) + cnum
+		if !unicode.IsDigit(r) || !utf8.ValidRune(r) {
+			fmt.Printf("Number %q has invalid digits.\n", num)
+			return ""
+		}
 
-		if count == 2 && i != 1 {
-			cnum = "," + cnum
+		s = string(r) + s
+
+		if count == 2 && i != 0 {
+			s = "," + s
 			count = -1
 		}
 
 		count++
-		i -= s
 	}
-
-	return cnum
+	
+	return s
 }
