@@ -1,6 +1,7 @@
 package main
 
 import (
+	"bytes"
 	"fmt"
 	"io"
 	"iter"
@@ -42,11 +43,16 @@ func ToComma(numIter iter.Seq[string]) iter.Seq[string] {
 }
 
 func Comma(s string) string {
-	n := len(s)
+	var buf bytes.Buffer
 
-	if n <= 3 {
-		return s
+	n := len(s)
+	for i, v := range s {
+		if (n-i) % 3 == 0 && i > 0 {
+			buf.WriteByte(',')
+		}
+
+		buf.WriteRune(v)
 	}
 
-	return Comma(s[:n-3]) + "," + s[n-3:]
+	return buf.String()
 }
