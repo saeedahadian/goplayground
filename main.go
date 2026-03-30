@@ -44,15 +44,35 @@ func ToComma(numIter iter.Seq[string]) iter.Seq[string] {
 
 func Comma(s string) string {
 	var buf bytes.Buffer
-
 	n := len(s)
+
+	dot := strings.LastIndex(s, ".")
+
+	var decPart string
+	if dot >= 0 {
+		decPart = s[dot:]
+		s = s[:dot]
+		n = dot
+	}
+
 	for i, v := range s {
-		if (n-i) % 3 == 0 && i > 0 {
+		if i == 0 && IsSign(v) {
+			buf.WriteRune(v)
+			i--
+			continue
+		}
+
+		if (n-i)%3 == 0 && i > 0 {
 			buf.WriteByte(',')
 		}
 
 		buf.WriteRune(v)
 	}
 
+	buf.WriteString(decPart)
 	return buf.String()
+}
+
+func IsSign(r rune) bool {
+	return r == '+' || r == '-'
 }
