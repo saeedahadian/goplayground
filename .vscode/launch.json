@@ -8,7 +8,7 @@
             "name": "Test w/ cmd",
             "type": "go",
             "request": "launch",
-            "args": ["1234123", "1234234"],
+            "args": ["-123412341234"],
             "program": "${fileDirname}"
         },
         {

@@ -55,13 +55,13 @@ func Comma(s string) string {
 		n = dot
 	}
 
-	for i, v := range s {
-		if i == 0 && IsSign(v) {
-			buf.WriteRune(v)
-			i--
-			continue
-		}
+	if IsSign(s[0]) {
+		buf.WriteByte(s[0])
+		s = s[1:]
+		n--
+	}
 
+	for i, v := range s {
 		if (n-i)%3 == 0 && i > 0 {
 			buf.WriteByte(',')
 		}
@@ -73,6 +73,6 @@ func Comma(s string) string {
 	return buf.String()
 }
 
-func IsSign(r rune) bool {
+func IsSign(r byte) bool {
 	return r == '+' || r == '-'
 }
