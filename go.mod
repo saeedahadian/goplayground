@@ -1,3 +1,3 @@
-module orig
+module nonempty
 
 go 1.25.0
