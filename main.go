@@ -3,22 +3,32 @@ package main
 import "fmt"
 
 func main() {
-	nums := make([]int, 0, 10)
-
-	for i := range 5 {
-		nums = append(nums, i)
-	}
-
+	nums := []int{1, 2, 3, 4, 5, 6}
+	fmt.Println(nums)
 	reverse(nums)
-
-	fmt.Println("here", nums)
+	fmt.Println(nums)
 }
 
-func reverse(nums []int) {
-	n := len(nums)
-	for i := n-1; i >= n/2; i-- {
-		temp := nums[n-i-1]
-		nums[n-i-1], nums[i] = nums[i], temp
+func reverse(nums []int) []int {
+	for i, j := 0, len(nums)-1; i < j; {
+		nums[i], nums[j] = nums[j], nums[i]
+		i++
+		j--
 	}
-	nums = nums[n:]
+
+	return nums
+}
+
+func equal(x, y []int) bool {
+	if len(x) != len(y) {
+		return false
+	}
+
+	for i := range len(x) {
+		if x[i] != y[i] {
+			return false
+		}
+	}
+
+	return true
 }
