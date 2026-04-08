@@ -17,14 +17,13 @@ func equal(x, y []string) bool {
 	return true
 }
 
-func nonempty(s ...string) []string {
-	out := make([]string, 0, len(s))
-
-	for _, str := range s {
-		if len(str) != 0 {
-			out = append(out, str)
+func nonempty(strings ...string) []string {
+	i := 0
+	for _, s := range strings {
+		if len(s) != 0 {
+			strings[i] = s
+			i++
 		}
 	}
-
-	return out
+	return strings[:i]
 }
