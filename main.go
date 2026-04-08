@@ -10,10 +10,8 @@ func main() {
 }
 
 func reverse(nums []int) []int {
-	for i, j := 0, len(nums)-1; i < j; {
+	for i, j := 0, len(nums)-1; i < j; i, j = i+1, j-1 {
 		nums[i], nums[j] = nums[j], nums[i]
-		i++
-		j--
 	}
 
 	return nums
