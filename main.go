@@ -37,11 +37,7 @@ func (s *Stack[T]) Remove(i int) error {
 		return fmt.Errorf("%d is greater than the slice's length: %d", i, n)
 	}
 
-	j := i
-	for _, val := range (*s)[i+1:] {
-		(*s)[j] = val
-		j++
-	}
+	copy((*s)[:i], (*s)[i+1:])
 	*s = (*s)[:n-1]
 	return nil
 }
