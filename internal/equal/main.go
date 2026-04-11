@@ -1,6 +1,6 @@
 package equal
 
-func equal[T comparable](x, y []T) bool {
+func Equal[T comparable](x, y []T) bool {
 	if len(x) != len(y) {
 		return false
 	}

@@ -13,7 +13,7 @@ func TestEqualInt(t *testing.T) {
 	}
 
 	for _, tc := range testcases {
-		if actual := equal(tc.x, tc.y); actual != tc.equal {
+		if actual := Equal(tc.x, tc.y); actual != tc.equal {
 			t.Errorf("%v and %v => equal: %t, actual:%t\n", tc.x, tc.y, tc.equal, actual)
 		}
 	}
@@ -30,7 +30,7 @@ func TestEqualString(t *testing.T) {
 	}
 
 	for _, tc := range testcases {
-		if actual := equal(tc.x, tc.y); actual != tc.equal {
+		if actual := Equal(tc.x, tc.y); actual != tc.equal {
 			t.Errorf("%v and %v => equal: %t, actual:%t\n", tc.x, tc.y, tc.equal, actual)
 		}
 	}
