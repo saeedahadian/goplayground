@@ -23,6 +23,13 @@ func TestEqualStringToIntMap(t *testing.T) {
 			"saeed": 29,
 		}, equal: true},
 		{m1: map[string]int{
+			"saeed": 0,
+			"ali":   30,
+		}, m2: map[string]int{
+			"ali":   30,
+			"hamed": 19,
+		}, equal: false},
+		{m1: map[string]int{
 			"saeed": 29,
 			"ali":   30,
 		}, m2: map[string]int{

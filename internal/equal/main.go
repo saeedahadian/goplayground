@@ -19,15 +19,8 @@ func EqualStringToIntMap(m1, m2 map[string]int) bool {
 		return false
 	}
 
-	n := len(m1)
-
-	keys := make([]string, 0, n)
-	for k := range m1 {
-		keys = append(keys, k)
-	}
-
-	for _, k := range keys {
-		if m1[k] != m2[k] {
+	for x, xv := range m1 {
+		if yv, ok := m2[x]; !ok || xv != yv {
 			return false
 		}
 	}
