@@ -26,15 +26,15 @@ func newlinesField(r rune) bool {
 }
 
 func dedup(lines []string) []string {
-	ul := make(map[string]struct{}, len(lines))
+	seen := make(map[string]struct{}, len(lines))
 	uniqueLines := make([]string, 0, len(lines))
 
-	for _, l := range lines {
-		_, ok := ul[l]
+	for _, line := range lines {
+		_, ok := seen[line]
 
 		if !ok {
-			uniqueLines = append(uniqueLines, l)
-			ul[l] = struct{}{}
+			uniqueLines = append(uniqueLines, line)
+			seen[line] = struct{}{}
 		}
 	}
 
